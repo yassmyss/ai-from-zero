@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dentro de la Caja Negra</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f9f6ec;--ink:#202623;--accent:#ac371c;--wash:#ede9dc;--line:#aaa99e;margin:auto;padding:0 5vw 60px;max-width:1390px;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui}body.dark{--paper:#181c1c;--ink:#faf3df;--accent:#ff996d;--wash:#262e2e;--line:#74776e}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{border-bottom:1px solid;padding:18px 0}footer{border-top:1px solid;border-bottom:none;margin-top:45px}strong{margin-right:auto}b,small{font: bold 13px monospace;letter-spacing:.07em;color:var(--accent)}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit;background:var(--paper);padding:9px 13px;border:1px solid var(--line);border-radius:4px;max-width:100%}button,summary{cursor:pointer}button:hover,button:focus-visible,summary:hover{color:var(--accent);border-color:var(--accent)}.solid,.solid:hover{color:var(--paper);background:var(--ink)}.hero{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid;margin-bottom:32px;padding:25px 0;gap:10px}svg{width:26%;max-width:270px;color:var(--accent)}h1,h2{font:normal clamp(40px,6.2vw,88px)/1 Georgia;letter-spacing:-.05em;margin:12px 0}h2{font-size:clamp(35px,4.2vw,60px)}main{display:grid;grid-template-columns:29% 1fr;gap:5%}article{min-width:0;max-width:760px}article>p{font:22px/1.55 Georgia}nav button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:15px;padding:12px 6px}nav button[aria-current=true]{background:var(--wash);font-weight:bold}aside input,progress{width:100%;accent-color:var(--accent)}progress{height:8px;margin:12px 0 20px}section{background:var(--wash);padding:24px;margin:24px 0;border-left:4px solid var(--accent)}textarea{width:100%;min-height:100px}details{margin:18px 0}summary{font-weight:bold}output{display:block;margin:14px 0;white-space:pre-wrap}#quiz button{margin:0 6px 6px 0}#quiz{margin-bottom:26px}#quiz output{font-weight:bold}#indexToggle{display:none}@media(max-width:760px){main{display:block}aside{display:none;margin-bottom:22px}aside.open,#indexToggle{display:block}header{font-size:14px}section{padding:16px}.hero{margin-bottom:14px}svg{width:30%}article{padding-top:22px}article>p{font-size:20px}h1{font-size:36px}}@media print{aside,header,footer,button,svg,textarea{display:none}main{display:block}}
+</style>
+<header><strong>◩　Dentro de la Caja Negra</strong><button id="lang">EN</button><button id="theme">◐</button></header>
+<div class="hero"><div><b id="edition"></b><h1 id="title"></h1><span id="counter"></span></div><svg viewBox="0 0 240 158" aria-hidden="true"><circle cx="158" cy="72" r="67" fill="currentColor"/><g id="lines" stroke="var(--ink)" stroke-width="1.5" fill="none"></g></svg></div>
+<button id="indexToggle"></button><main><aside id="side"><small id="score"></small><progress id="meter"></progress><input type="search" id="search"><nav id="list"></nav></aside><article id="page"></article></main>
+<footer><strong>Yasmina Sosa · Salitre / 01</strong><a id="sibling"></a></footer>
+<script>
+const data=__DATA__, lab=__LAB__, $=id=>document.getElementById(id);
+const key='salitre-v1-'+lab;
+let state={done:[],marks:[],i:0,en:false},persist=true;
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{persist=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{persist=false}}
+const t=(a,b)=>state.en?b:a, num=i=>String(i+1).padStart(2,'0'),row=i=>data[i][+state.en];
+for(let j=0;j<20;j++)$('lines').innerHTML+='<path transform="translate('+j*2+' '+(-j*2)+')" d="M8 100 L90 54 L183 96 L100 146 Z"/>';
+function menu(){
+ const n=state.done.length;
+ $('counter').textContent=$('score').textContent=n+' / '+data.length+t(' prácticas superadas',' checks passed')+(persist?'':t(' · solo sesión',' · session only'));
+ $('meter').max=data.length;$('meter').value=n;
+ $('list').innerHTML=data.map((_,j)=>row(j).join(' ').toLowerCase().includes($('search').value.toLowerCase())?
+ '<button aria-current="'+(j===state.i)+'" onclick="go('+j+')"><small>'+num(j)+'</small>　'+row(j)[0]+(state.done.includes(j)?' ✓':'')+(state.marks.includes(j)?' ★':'')+'</button>':'').join('')||t('Sin coincidencias','No matches')
+}
+function go(i){state.i=i;$('side').classList.remove('open');draw();$('page').scrollIntoView()}
+function draw(){
+ save();menu();let i=state.i,[title,intro,task,answer,q,yes,no]=row(i);
+ document.documentElement.lang=t('es','en');document.body.classList.toggle('dark',!!state.dark);
+ $('lang').textContent=t('EN','ES');$('theme').ariaLabel=t('Cambiar contraste','Switch theme');
+ $('edition').textContent=lab?'02 / AGENTS LAB':'01 / AI FROM ZERO';
+ $('title').textContent=lab?t('Laboratorio de agentes','Agent laboratory'):t('IA sin instrucciones','AI without a manual');
+ $('search').placeholder=t('Buscar en el curso','Search this course');$('search').ariaLabel=$('search').placeholder;
+ $('indexToggle').textContent=t('☰ Índice y búsqueda','☰ Contents and search');
+ $('sibling').href='https://github.com/yassmyss/'+(lab?'ai-from-zero':'ai-agents-lab');$('sibling').textContent=lab?'← AI from zero':'AI Agents Lab ↗';
+ $('page').innerHTML='<div class="row"><strong><b>'+t('PRÁCTICA ','PRACTICE ')+num(i)+'</b></strong><button id="mark">'+(state.marks.includes(i)?'★ ':'☆ ')+t('Marcador','Bookmark')+'</button></div><h2>'+title+'</h2><p>'+intro+'</p><section><b>'+t('A TU TURNO','YOUR TURN')+'</b><p>'+task+'</p><textarea aria-label="'+t('Respuesta','Answer')+'" placeholder="'+t('Ensaya aquí. El texto se borra al salir de la práctica.','Draft here. Text clears when leaving the exercise.')+'"></textarea><details><summary>'+t('Comparar con la solución','Compare with solution')+'</summary><p>'+answer+'</p></details></section><div id="quiz"><b>'+t('COMPRUEBA LO APRENDIDO','CHECK YOUR WORK')+'</b><p>'+q+'</p><div id="choices"></div><output id="result" aria-live="polite"></output></div><div class="row"><button id="prev">← '+t('Anterior','Previous')+'</button><button class="solid" id="next">'+(i===data.length-1?t('Volver al inicio','Back to start'):t('Siguiente','Next'))+' →</button></div><section id="sim"></section>';
+ $('mark').onclick=()=>{state.marks=state.marks.includes(i)?state.marks.filter(x=>x!==i):state.marks.concat(i);save();menu();$('mark').textContent=(state.marks.includes(i)?'★ ':'☆ ')+t('Marcador','Bookmark')};
+ $('prev').disabled=!i;$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go((i+1)%data.length);
+ for(let a of ([0,3,4,6,9,10,14].includes(i)?[no,yes]:[yes,no])){
+ let b=document.createElement('button');b.textContent=a;$('choices').append(b);b.onclick=()=>{
+ if(a===yes&&!state.done.includes(i)){state.done.push(i);save();menu()}
+ $('result').textContent=a===yes?'✓ '+answer:t('Revisa la pista y prueba otra vez. ','Review this clue and retry. ')+intro
+ }}
+ if(state.done.includes(i))$('result').textContent=t('✓ Superada','✓ Passed');
+ simulator()
+}
+function simulator(){
+ const box=$('sim');
+ if(!lab){
+ box.innerHTML='<b>'+t('MESA DE PRUEBAS · AFORO','TEST BENCH · SEATS')+'</b><p>'+t('Elige cuántas personas han confirmado. Hay 12 plazas y dos consultas sin reserva.','Choose the number confirmed. There are 12 seats and two enquiries without bookings.')+'</p><input id="count" aria-label="Confirmaciones / Confirmed" type="range" min="0" max="15" value="11"><output id="report" aria-live="polite"></output>';
+ $('count').oninput=()=>{let n=+$('count').value;$('report').textContent='12 − '+n+' = '+(12-n)+' · '+(n>12?t('Revisar antes de anunciar','Review before posting'):n===12?t('Completo','Full'):t('Plazas libres','Free seats'))};$('count').oninput();return}
+ box.innerHTML='<b>'+t('SIMULADOR · TÚ ELIGES LA ACCIÓN','SIMULATOR · YOU PICK THE ACTION')+'</b><p>'+t('Lee ambos datos y termina. Prueba también a repetir una lectura o enviar.','Read both fields and finish. Try repeating a read or sending.')+'</p><select aria-label="Taller / Workshop" id="course"><option>foto</option><option>video</option><option>radio</option></select><p class="row" id="actions"></p><output id="report" aria-live="polite"></output><button onclick="simulator()">'+t('Reiniciar','Reset')+'</button>';
+ let seen={},stop=false,log=[];
+ $('course').onchange=()=>{seen={};stop=false;log=[];$('report').textContent=''};
+ for(let a of ['capacity','confirmed','finish','send']){
+ let b=document.createElement('button');b.textContent=a;$('actions').append(b);b.onclick=()=>{
+ if(stop)return;
+ let v=[[12,11],[8,8],[6,7]][$('course').selectedIndex],out;
+ if(a==='send')out='denied';else if(a==='finish')out=Object.keys(seen).length<2?'incomplete':v[0]<v[1]?'review':v[0]===v[1]?'full':'draft · '+(v[0]-v[1]);
+ else if(a in seen)out='repeat';else seen[a]=v[+(a==='confirmed')];
+ stop=!!out;log.push(a+' → '+(out||seen[a]));$('report').textContent=log.join('\n')
+ }}
+}
+$('lang').onclick=()=>{state.en=!state.en;$('search').value='';draw()};
+$('theme').onclick=()=>{state.dark=!state.dark;save();document.body.classList.toggle('dark',state.dark)};
+$('indexToggle').onclick=()=>$('side').classList.toggle('open');$('search').oninput=menu;draw()
+</script></html>
